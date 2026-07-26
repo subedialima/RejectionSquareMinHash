@@ -238,50 +238,8 @@ The current implementation stores several experimental parameters directly in th
 | Number of square regions per hash dimension  |                     512 | `geoutil.cpp`   |
 | Maximum rejection attempts                   |                     256 | `geoutil.cpp`   |
 | Target occupancy parameter (\rho)            |                     0.1 | `geoutil.cpp`   |
-| Grid size used by the legacy sketch pipeline |                      25 | `main.cpp`      |
-| Base random seeds                            | 100, 360, 550, 880, 400 | `query.cpp`     |
-| Hash-table seed offset                       |              (123h+17i) | `query.cpp`     |
-| Default median polygon area                  |                     1.0 | `geoutil.cpp`   |
 
 For hash table (h) and hash dimension (i), the current table-specific seed is generated as
-
-[
-\text{seed}_{h,i}
-=================
-
-\text{baseSeed}_{i\bmod |\mathcal S|}
-+123h+17i,
-]
-
-where (\mathcal S) is the base-seed collection.
-
-The square side length is computed using
-
-[
-s=
-\sqrt{\frac{A_{\mathrm{med}}}{\rho}},
-]
-
-where (A_{\mathrm{med}}) is the median polygon area and (\rho) controls the expected square occupancy.
-
-Before running a dataset, `GLOBAL_MEDIAN_POLY_AREA` in `geoutil.cpp` should be set to the median polygon area for that dataset. The same value must be used by all MPI ranks.
-
-For complete reproducibility, report:
-
-* dataset name and preprocessing procedure;
-* database and query polygon counts;
-* median polygon area;
-* global MBR;
-* value of (\rho);
-* number of square regions;
-* maximum rejection attempts;
-* hash length;
-* number of LSH tables;
-* complete base-seed list;
-* number of MPI ranks;
-* compiler and optimization flags;
-* GEOS and MPI versions;
-* hardware configuration.
 
 ## Important Signature Configuration
 
