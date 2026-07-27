@@ -105,22 +105,6 @@ int main(int argc, char **argv)
     
    // vector<GEOSGeometry *> *geos = read_wkt(localFiles[0], ctx); 
     unordered_map<string, GEOSGeometry*> *geos = read_wkt_with_id(localFiles[0], ctx); //need to store unique id as well
-    
-    
-    // //print id + geometries
-//      if (geos != nullptr && !geos->empty()){
-//     for (const auto& pair : *geos) {
-//         const string& id = pair.first;
-//         GEOSGeometry* geometry = pair.second;
-// 
-//         cout << "ID: " << id << " - input Geometry: ";
-//         printCoordinates(ctx, geometry);
-//         cout << endl;
-//     }
-//     }
-//  else {
-//     cerr << "No geometries to print or failed to read geometries." << endl;
-// }
 
  if (geos->empty())
     {
@@ -130,38 +114,10 @@ int main(int argc, char **argv)
         return 1;
     }
     
-    //read query geometries and their unique id
-    // vector<string> localFiles = splitFileMPI(datafile, comm);
     unordered_map<string, GEOSGeometry*> *querygeos = read_wkt_with_id(inputfile, ctx); 
-     
-     //printing querygeos
-     // if (querygeos != nullptr && !querygeos->empty()){
-//     for (const auto& pair : *querygeos) {
-//         const string& id = pair.first;
-//         GEOSGeometry* geometry = pair.second;
-// 
-//         cout << "ID: " << id << " - Query  Geometry: ";
-//         printCoordinates(ctx, geometry);
-//         cout << endl;
-//     }
-//     }
-//  else {
-//     cerr << "No geometries to print or failed to read geometries." << endl;
-// }
 
 // Vector to hold centered geometries
 unordered_map<string, GEOSGeometry*> centeredQueryGeosWithID;
-
-// // Iterate over the unordered_map, center each geometry, and store it with the identifier
-// for (const auto& pair : *querygeos) {
-//     GEOSGeometry* centeredGeo = centerGeometry(ctx, pair.second);
-//     if (centeredGeo) {
-//         // Store the centered geometry with its identifier in the map
-//         centeredQueryGeosWithID[pair.first] = centeredGeo;
-//     } else {
-//         std::cerr << "Error centering geometry with ID " << pair.first << std::endl;
-//     }
-// }
 
 for (const auto& pair : *querygeos) {
     const GEOSGeometry* geom = pair.second;
@@ -178,41 +134,14 @@ for (const auto& pair : *querygeos) {
         centeredQueryGeosWithID[pair.first] = GEOSGeom_clone_r(ctx, useGeom);
 }
 
-//reading querygeos
- //  for (const auto& item : centeredQueryGeosWithID) {
-//     std::cout << "ID: " << item.first << ", Centered Geometry: ";
-//     printCoordinates(ctx, item.second); // ctx is your GEOSContextHandle_t
-//     std::cout << std::endl;
-// }
-
   //perform lsh query
 int gridSize = 25;
 int hashLength = 5;
 ResultType LSHoutput;
-
-     //  LSHHashFunction(*geos, rank, centeredqueryGeos, numNeighbor, gridSize, hashLength, LSHoutput, ctx);
   
   //calling lsh function which performs lsh query process   
   LSHHashFunction(*geos, rank, centeredQueryGeosWithID, numNeighbor, gridSize, hashLength, LSHoutput, ctx);
 
-  
-  
- //  MPI_Barrier(MPI_COMM_WORLD) ;
-       
- //  //prinitng lshoutput     
-//    for (const auto& queryResult : LSHoutput) {
-//     const auto& queryInfo = queryResult.first; // Query ID and Geometry
-//     const auto& neighbors = queryResult.second; // Neighbors
-//     cout << "LSH Query ID: " << queryInfo.first << endl;
-// 
-//     // Write each neighbor ID and distance
-//     for (const auto& neighborPair : neighbors) {
-//         const auto& distance = neighborPair.first;
-//         const auto& neighborInfo = neighborPair.second;
-//         cout << "LSH Neighbor ID: " << neighborInfo.first << ", Distance: " << distance << endl;
-//     }
-// }
-//  
  //for writing output in a file
 std::string outputFilename = "LSH_results_rank_" + std::to_string(rank) + ".txt";
 std::ofstream outFile("/home/asbmr/RejectionSquareHash/geometric-ANN-main/data/LSH_results_rank_" + std::to_string(rank) + ".txt", std::ios::out);
@@ -259,7 +188,6 @@ std::unordered_map<std::string, QueryResult> globalResults;
             std::ifstream inFile(filename);
             
             if (inFile.is_open()) {
-              //  std::cout << "Reading contents from file: " << filename << std::endl;
                 
                 // Reset allResult for each file
                 allResult.clear();
@@ -292,40 +220,13 @@ std::unordered_map<std::string, QueryResult> globalResults;
             std::cerr << "Failed to open file: " << filename << std::endl;
         }           
     }
-
-  // // After processing all files, print the combined global results
-//     std::cout << "\nCombined lsh Global Results:\n";
-//     for (const auto& [queryID, neighbors] : globalResults) {
-//         std::cout << "LSH Query ID: " << queryID << std::endl;
-//         for (const auto& [distance, neighborID] : neighbors) {
-//             std::cout << "  LSH Neighbor ID: " << neighborID << ", Distance: " << distance << std::endl;
-//         }
-//         std::cout << std::endl; // Separator for readability
-//     }
  }
 
 
-//uncomment from here
-
 //start brute fore search
-// vector<pair<GEOSGeometry*, vector<pair<double, GEOSGeometry*>>>> queryResults;
  vector<pair<string, vector<pair<double, string>>>> queryBFResults;
  BFquery(rank, centeredQueryGeosWithID, *geos, numNeighbor, queryBFResults) ;
- 
-//  //printing BF query results
-//  for (const auto& queryResult : queryBFResults) {
-//     const auto& queryInfo = queryResult.first; // Query ID and Geometry
-//     const auto& neighbors = queryResult.second; // Neighbors
-//     cout << "BF Query ID: " << queryInfo << endl;
-// 
-//     // Write each neighbor ID and distance
-//     for (const auto& neighbor : neighbors) {
-//         cout << " BF Neighbor ID: " << neighbor.second << ", Distance: " << neighbor.first << std::endl;
-//     }
-// }
-//   
-//  
-//  MPI_Barrier(MPI_COMM_WORLD) ;
+
  
  // Construct the output filename using the process rank
 std::string outputBFFilename = "BFquery_results_rank_" + std::to_string(rank) + ".txt";
@@ -408,20 +309,8 @@ MPI_Barrier(MPI_COMM_WORLD);
 
             inFile.close();
 
-        } // else {
-//             std::cerr << "Failed to open file: " << filename << std::endl;
-//         }
+        }
     }
-
-   // // After processing all files, print the combined global results
-//     std::cout << "\nCombined Global BF query Results before counting and matching:\n";
-//     for (const auto& [queryID, neighbors] : globalBFResults) {
-//         std::cout << "BF Query ID: " << queryID << std::endl;
-//         for (const auto& [distance, neighborID] : neighbors) {
-//             std::cout << " BF  Neighbor ID: " << neighborID << ", Distance: " << distance << std::endl;
-//         }
-//         std::cout << std::endl; // Separator for readability
-//     }
 }
 MPI_Barrier(MPI_COMM_WORLD);
 
