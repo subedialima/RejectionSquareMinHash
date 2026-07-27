@@ -422,10 +422,7 @@ vector<double> sketch(GEOSContextHandle_t ctx,
             if (grid->at(r).at(c) != NULL)
             {    //cout<<"inside grids" <<endl;
            
-            //double ratio = fillRatio(ctx, grid->at(r).at(c), g);
-           result.push_back(fillRatio(ctx, grid->at(r).at(c), g));
-         //result.push_back(sqrt(ratio));
-           // result.push_back(pow(ratio, 0.5));
+           result.push_back(fillRatio(ctx, grid->at(r).at(c), g))
                 
                 
             }
@@ -487,9 +484,6 @@ struct GridPoint {
     int x, y;
 };
 
-
-
-
 unordered_set<int> precomputeOccupiedCells(const vector<double>& sketch, int gridSizeX, int gridSizeY) {
     unordered_set<int> occupiedCells;
     for (int i = 0; i < sketch.size(); i++) {
@@ -497,11 +491,6 @@ unordered_set<int> precomputeOccupiedCells(const vector<double>& sketch, int gri
     }
     return occupiedCells;
 }
-
-
-
-
-
 
 std::vector<std::pair<double, double>> extractCoordinates(GEOSContextHandle_t ctx, const GEOSGeometry *geometry)
 {
@@ -869,7 +858,6 @@ std::vector<int> hash2d(
 // 
 //     return hash;
 // } 
-
 
 
 std::pair<std::pair<double, double>, std::pair<double, double>> findBoundingBox(const std::vector<std::pair<double, double>>& points)
