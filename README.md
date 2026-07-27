@@ -300,18 +300,6 @@ d_J(P,Q)
 {\operatorname{Area}(P\cup Q)}.
 ]
 
-## Citation
-
-When using this code, please cite the corresponding SR-MinHash paper:
-
-```bibtex
-@misc{srminhash,
-  title  = {Square-Rejection MinHash: A Bounded Rejection Sampling Scheme for Shape Similarity Search},
-  author = {Subedi, Alima and Arifuzzaman, Md and Puri, Satish},
-  note   = {Manuscript under review}
-}
-```
-
 The citation information should be updated after publication.
 
 ## License
